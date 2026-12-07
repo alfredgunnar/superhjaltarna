@@ -177,7 +177,11 @@
     background: #ebe6ff; box-shadow: 0 5px 0 #b9b0ec;
     display: inline-flex; align-items: center; gap: 8px; transition: opacity .3s;
   }
-  .btn svg { width: 1em; height: 1em; }
+  .btn svg { width: 1.35em; height: 1.35em; flex: none; }
+  .btn svg.wide { width: 2.5em; height: 1.65em; margin: -4px 0; }
+  .record { display: inline-flex; align-items: center; gap: 8px; }
+  .record svg { width: 1.1em; height: 1.1em; }
+  .pauseIcon { width: clamp(44px, 9vmin, 72px); height: auto; color: #8a46c8; }
   .btn.primary { background: #ffd23f; box-shadow: 0 5px 0 #d49a12; }
   .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b9b0ec; }
   .btn[disabled] { opacity: .45; }
@@ -228,6 +232,7 @@
 
 <div id="pause" class="screen dim hidden">
   <div class="panel">
+    <div class="pauseIcon" id="pauseIcon"></div>
     <h2>Paus</h2>
     <div class="row">
       <button id="resumeBtn" class="btn primary"></button>
@@ -318,6 +323,16 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
   finger: '<svg viewBox="0 0 24 24"><path d="M9.5 3.5a1.75 1.75 0 0 1 3.5 0V10l4.6 1.1a2.4 2.4 0 0 1 1.8 2.7l-.9 5.4a2.6 2.6 0 0 1-2.6 2.3h-5a3 3 0 0 1-2.4-1.2l-3.6-4.8a1.6 1.6 0 0 1 2.4-2.1l2.2 2z" fill="#ffe0c8" stroke="#2b1a6b" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   mouse: '<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="6" fill="#fff" stroke="#2b1a6b" stroke-width="1.6"/><path d="M12 2.5v7M6 9.5h12" stroke="#2b1a6b" stroke-width="1.6"/><rect x="11" y="5" width="2" height="3" rx="1" fill="#ff5a8a"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8 1.9 11.2a1.2 1.2 0 0 0 1.5 1.9l.8-.6V19a2.2 2.2 0 0 0 2.2 2.2h3.4v-5.6h4.4v5.6h3.4a2.2 2.2 0 0 0 2.2-2.2v-6.5l.8.6a1.2 1.2 0 0 0 1.5-1.9z"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 14.5a8 8 0 1 0 2-7.9L3 10"/><path d="M3 4v6h6"/></svg>',
+  heroes: '<svg class="wide" viewBox="0 0 36 24" stroke="#2b1a6b" stroke-width="1.2" stroke-linejoin="round">'
+    + '<circle cx="9.6" cy="13.6" r="9" fill="#7b4a27"/><circle cx="10.2" cy="14.2" r="8" fill="#ffdcc4"/>'
+    + '<path d="M2.4 11.6c2.4-6.4 13.2-6.4 15.6 0-5-1.8-10.6-1.8-15.6 0z" fill="#7b4a27"/>'
+    + '<path d="M2.6 12.2h15.2l-.6 4.4H3.2z" fill="#e3202c"/><circle cx="7.4" cy="14.4" r="1.5" fill="#fff" stroke="none"/><circle cx="13" cy="14.4" r="1.5" fill="#fff" stroke="none"/>'
+    + '<circle cx="19.6" cy="11" r="2.2" fill="#ff8ccb"/><circle cx="21.2" cy="7.6" r="2.2" fill="#b48cff"/>'
+    + '<path d="M27 .6 29.6 7.4h-5.2z" fill="#ffc93c"/><circle cx="26.4" cy="14.6" r="8" fill="#ffdcc4"/>'
+    + '<path d="M18.8 12.6H34l-.6 4.4H19.4z" fill="#fff"/><circle cx="23.6" cy="14.8" r="1.5" fill="#2b1a6b" stroke="none"/><circle cx="29.2" cy="14.8" r="1.5" fill="#2b1a6b" stroke="none"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 2.5h11v2.2h3.1a1 1 0 0 1 1 1v1.6a5 5 0 0 1-4.6 5A5.6 5.6 0 0 1 13.3 15v2.6h3.2a1.2 1.2 0 0 1 1.2 1.2v2.7H6.3v-2.7a1.2 1.2 0 0 1 1.2-1.2h3.2V15A5.6 5.6 0 0 1 7 12.3a5 5 0 0 1-4.6-5V5.7a1 1 0 0 1 1-1h3.1zm0 4.2H4.5v.6a2.9 2.9 0 0 0 2.2 2.8 6 6 0 0 1-.2-1.5zm11 0v1.9a6 6 0 0 1-.2 1.5 2.9 2.9 0 0 0 2.2-2.8v-.6z"/></svg>',
   brush: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M20.7 3.3a1.5 1.5 0 0 0-2.1 0l-8.5 8.5 2.1 2.1 8.5-8.5a1.5 1.5 0 0 0 0-2.1zM8.6 13.3c-2 0-3.6 1.6-3.6 3.6 0 1.2-.8 2.1-2 2.1 1.1 1.5 2.9 2 4.6 2 2.6 0 4.6-2 4.6-4.6z"/></svg>',
 };
 const HEART_SVG = '<svg viewBox="0 0 36 32"><path d="M18 30.5C7 22.4 1.5 16.5 1.5 9.9 1.5 5.2 5.1 1.5 9.8 1.5c3.4 0 6.3 2 8.2 5 1.9-3 4.8-5 8.2-5 4.7 0 8.3 3.7 8.3 8.4 0 6.6-5.5 12.5-16.5 20.6z" fill="#ff3d6e" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="3.4" ry="2.2" fill="#fff" opacity=".75" transform="rotate(-35 10 9.5)"/></svg>';
@@ -433,22 +448,44 @@ function lead(t, m, d) {
   o.connect(f); f.connect(g); g.connect(musicBus); o.start(t); o.stop(t + d + .02);
 }
 
-/* Tal – bara om datorn/mobilen har en svensk röst */
+/* Tal – bara om datorn/mobilen har en svensk röst.
+   Den mest naturliga rösten väljs: "Natural"-röster (Edge/Windows) och
+   "Premium"/"Förbättrad" (iPhone, iPad, Mac) låter mycket mindre som en robot. */
 let svVoice = null;
+function voiceScore(v) {
+  if (!/^sv/i.test(v.lang)) return -1;
+  const n = v.name.toLowerCase();
+  let s = 1;
+  if (/natural|neural/.test(n)) s += 60;
+  if (/premium/.test(n)) s += 50;
+  if (/enhanced|förbättrad|forbattrad/.test(n)) s += 40;
+  if (/google/.test(n)) s += 20;
+  if (/sofie|alva|klara|hillevi/.test(n)) s += 3;
+  if (/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|mormor|morfar|farmor|farfar/.test(n)) s -= 30;  // skämtröster
+  return s;
+}
 function pickVoice() {
   try {
-    const vs = speechSynthesis.getVoices();
-    svVoice = vs.find(v => /^sv/i.test(v.lang) && /alva|klara|astrid/i.test(v.name)) || vs.find(v => /^sv/i.test(v.lang)) || null;
+    let best = null, bestScore = 0;
+    for (const v of speechSynthesis.getVoices()) { const s = voiceScore(v); if (s > bestScore) { best = v; bestScore = s; } }
+    svVoice = best;
   } catch (e) {}
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function duckMusic(on) {
+  if (!AC || !music.on) return;
+  musicBus.gain.setTargetAtTime(on ? .1 : .3, AC.currentTime, .15);   // sänk musiken medan rösten pratar
+}
 function say(text) {
   if (!soundOn || !('speechSynthesis' in window)) return;
   if (!svVoice) pickVoice();
   if (!svVoice) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = svVoice; u.lang = svVoice.lang; u.pitch = 1.3; u.rate = 1.05; u.volume = 1;
+    u.voice = svVoice; u.lang = svVoice.lang;
+    u.pitch = 1.05; u.rate = .95; u.volume = 1;                       // naturlig ljushöjd, lite lugnare takt
+    u.onstart = () => duckMusic(true);
+    u.onend = u.onerror = () => duckMusic(false);
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1519,7 +1556,11 @@ function updateBestLabels() {
    ========================================================= */
 $('pauseBtn').innerHTML = ICON.pause;
 $('resumeBtn').innerHTML = ICON.play + 'Fortsätt';
-$('againBtn').innerHTML = ICON.play + 'Spela igen';
+$('quitBtn').innerHTML = ICON.home + 'Avsluta';
+$('againBtn').innerHTML = ICON.replay + 'Spela igen';
+$('menuBtn').innerHTML = ICON.heroes + 'Byt hjälte';
+$('overRecord').innerHTML = ICON.trophy + 'Nytt rekord!';
+$('pauseIcon').innerHTML = ICON.pause;
 $('howto').textContent = isTouch ? 'Tryck på din hjälte för att börja!' : 'Klicka på din hjälte för att börja! Styr med musen eller piltangenterna.';
 setSound(soundOn);
 
